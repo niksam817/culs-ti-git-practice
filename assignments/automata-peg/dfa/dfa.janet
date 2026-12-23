@@ -1,35 +1,125 @@
-# Task 1: deterministic finite automata.
-# Self-check from assignments/automata-peg: janet dfa/test.janet
-#
-# Choose your own representation of a DFA. The tests only call the three
-# functions below and read the four example automata by name.
+# Task 1: Deterministic Finite Automata
 
-(defn accepts?
-  ```
-  True when `dfa` accepts the string `input`, false otherwise. A byte
-  outside the alphabet, or a missing transition, rejects: never an error.
-  ```
-  [dfa input]
-  (error "TODO: accepts?"))
+# Count the number of states
+(defn state-count [dfa]
+  (length (get dfa :states)))
 
-(defn complete?
-  "True when `dfa` has a transition for every state and every symbol of its alphabet."
-  [dfa]
-  (error "TODO: complete?"))
 
-(defn state-count
-  "The number of states of `dfa`."
-  [dfa]
-  (error "TODO: state-count"))
+# Check whether a value exists in a collection
+(defn contains-value? [items value]
+  (not (nil? (index-of value items))))
 
-# Even number of `a`s, over {a, b}. Minimal and complete.
-(def even-as nil) # TODO
 
-# Binary numbers divisible by 3, over {0, 1}. Minimal and complete.
-(def div-by-3 nil) # TODO
+# Find the next state
+(defn next-state [dfa state byte]
+  (def rows (get dfa :transitions))
+  (def row (get rows state {}))
+  (get row byte))
 
-# Words that end with `ab`, over {a, b}. Minimal and complete.
-(def ends-with-ab nil) # TODO
 
-# Exactly the word `ab`, over {a, b}, with no dead state, so incomplete.
-(def exactly-ab nil) # TODO
+# Check whether the DFA accepts the input
+(defn accepts? [dfa input]
+
+  (var state (get dfa :start))
+  (var valid true)
+
+  (each byte input
+
+    # Reject symbols outside the alphabet
+    (unless (contains-value? (get dfa :alphabet) byte)
+      (set valid false)
+      (break))
+
+    # Move to the next state
+    (set state (next-state dfa state byte))
+
+    # Reject missing transitions
+    (when (nil? state)
+      (set valid false)
+      (break)))
+
+  # Check whether the final state is accepting
+  (and valid
+       (contains-value? (get dfa :finals) state)))
+
+
+# Check whether every transition exists
+(defn complete? [dfa]
+
+  (var complete true)
+
+  (each state (get dfa :states)
+
+    (each byte (get dfa :alphabet)
+
+      (when (nil? (next-state dfa state byte))
+        (set complete false))))
+
+  complete)
+
+
+# DFA 1: Even number of a's
+
+(def even-as
+  {:states [:even :odd]
+
+   :alphabet "ab"
+
+   :start :even
+
+   :finals [:even]
+
+   :transitions
+   {:even {97 :odd  98 :even}
+    :odd  {97 :even 98 :odd}}})
+
+
+# DFA 2: Binary numbers divisible by 3
+
+(def div-by-3
+  {:states [:r0 :r1 :r2]
+
+   :alphabet "01"
+
+   :start :r0
+
+   :finals [:r0]
+
+   :transitions
+   {:r0 {48 :r0 49 :r1}
+    :r1 {48 :r2 49 :r0}
+    :r2 {48 :r1 49 :r2}}})
+
+
+# DFA 3: Strings ending with ab
+
+(def ends-with-ab
+  {:states [:none :a :ab]
+
+   :alphabet "ab"
+
+   :start :none
+
+   :finals [:ab]
+
+   :transitions
+   {:none {97 :a 98 :none}
+    :a    {97 :a 98 :ab}
+    :ab   {97 :a 98 :none}}})
+
+
+# DFA 4: Accept exactly ab
+
+(def exactly-ab
+  {:states [:start :a :ab]
+
+   :alphabet "ab"
+
+   :start :start
+
+   :finals [:ab]
+
+   :transitions
+   {:start {97 :a}
+    :a     {98 :ab}
+    :ab    {}}})
