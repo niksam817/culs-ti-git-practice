@@ -1,16 +1,19 @@
 # Task 1: Deterministic Finite Automata
 
 # Count the number of states
+# using function length to count the number of states in the DFA
 (defn state-count [dfa]
   (length (get dfa :states)))
 
 
 # Check whether a value exists in a collection
+# using function index-of to check if a value exists in a collection
 (defn contains-value? [items value]
   (not (nil? (index-of value items))))
 
 
 # Find the next state
+# using function get to find the next state in the DFA
 (defn next-state [dfa state byte]
   (def rows (get dfa :transitions))
   (def row (get rows state {}))
@@ -18,6 +21,7 @@
 
 
 # Check whether the DFA accepts the input
+# using function accepts? to check if the DFA accepts the input
 (defn accepts? [dfa input]
 
   (var state (get dfa :start))
@@ -94,32 +98,32 @@
 # DFA 3: Strings ending with ab
 
 (def ends-with-ab
-  {:states [:none :a :ab]
+  {:states [:q0 :q1 :q2]
 
    :alphabet "ab"
 
-   :start :none
+   :start :q0
 
-   :finals [:ab]
+   :finals [:q2]
 
    :transitions
-   {:none {97 :a 98 :none}
-    :a    {97 :a 98 :ab}
-    :ab   {97 :a 98 :none}}})
+   {:q0 {97 :q1 98 :q0}
+    :q1    {97 :q1 98 :q2}
+    :q2   {97 :q1 98 :q0}}})
 
 
 # DFA 4: Accept exactly ab
 
 (def exactly-ab
-  {:states [:start :a :ab]
+  {:states [:q0 :q1 :q2]
 
    :alphabet "ab"
 
-   :start :start
+   :start :q0
 
-   :finals [:ab]
+   :finals [:q2]
 
    :transitions
-   {:start {97 :a}
-    :a     {98 :ab}
-    :ab    {}}})
+   {:q0 {97 :q1}
+    :q1 {98 :q2}
+    :q2 {}}})
